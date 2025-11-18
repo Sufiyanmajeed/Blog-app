@@ -27,18 +27,25 @@ body {
 }
 .postContainer {
   background-color: #b7b89f;
-  /* color: black; */
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
   padding: 20px;
 }
+.SearchresultDiv {
+  color: red;
+  font-weight: 700;
+  text-align: center;
+}
 
 .postDiv {
   background-color: rgb(20, 20, 20);
   border-radius: 20px;
-  align-items: center;
-  text-align: center;
+}
+.postDiv :hover {
+  background-color: rgb(206, 123, 15);
+
+  color: black;
 }
 .mainDiv {
   background-color: rgb(146, 49, 49);

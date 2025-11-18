@@ -11,19 +11,33 @@ export default function App() {
   const [posts, setPosts] = useState([]);
   useEffect(() => {
     const fetchData = async () => {
-      const res = await fetch("https://jsonplaceholder.typicode.com/posts");
-      const data = await res.json();
-      setPosts(data);
+      try {
+        const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+        const data = await res.json();
+        setPosts(data);
+      } catch (error) {
+        console.error("data could not fetch");
+      }
     };
     fetchData();
   }, []);
 
   const filtered = useMemo(() => {
     let result = [...posts];
+
     if (search.trim()) {
-      if (!isNaN(search)) {
-        result = result.filter((post) =>
-          post.id.toString().includes(search.trim())
+      const term = search.trim().toLowerCase();
+      if (!isNaN(term)) {
+        result = result.filter(
+          (post) =>
+            post.id.toString().includes(term) ||
+            post.userId.toString().includes(term)
+        );
+      } else {
+        result = result.filter(
+          (post) =>
+            post.title.toLowerCase().includes(term) ||
+            post.body.toLowerCase().includes(term)
         );
       }
     }
@@ -69,20 +83,29 @@ export default function App() {
       </div>
 
       <div className="postContainer">
+        {filtered.length === 0 && search.trim() ? (
+          <h2 className="SearchresultDiv">No Results Found</h2>
+        ) : null}
         {filtered
           ? filtered.map((current) => (
               <div className="postDiv" key={current.id}>
-                <div>ID: {current.id}</div>
-                <div>Title: {current.title}</div>
-                <div>Body: {current.body}</div>
-                <div>UserID: {current.userId}</div>
+                <div>
+                  ID: {current.id} <br />
+                  Title: {current.title}
+                  <br />
+                  Body: {current.body}
+                  <br />
+                  UserID: {current.userId}
+                </div>
               </div>
             ))
           : data.map((current) => (
               <div className="postDiv" key={current.id}>
-                <div>ID: {current.id}</div>
+                <div>ID: {current.id}</div> <br />
                 <div>Title: {current.title}</div>
+                <br />
                 <div>Body: {current.body}</div>
+                <br />
                 <div>UserID: {current.userId}</div>
               </div>
             ))}
