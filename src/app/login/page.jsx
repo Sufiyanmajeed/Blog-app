@@ -1,56 +1,115 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+import { useFormik } from "formik";
+import Link from "next/link";
+import * as Yup from "yup";
 import { useAuth } from "../context/AuthContext";
-import { getUser } from "../signup/memorystroe";
+import { useRouter } from "next/navigation";
 export default function Login() {
   const router = useRouter();
-  const { currentUser, loginUser } = useAuth();
-  const savedUser = getUser();
+  const { setCurrentUser } = useAuth();
 
-  const [mail, setMail] = useState("");
-  const [password, setPassword] = useState("");
-  const handlelogin = (e) => {
-    e.preventDefault();
-    if (!currentUser) {
-      alert("No user found. Please signup first.");
-      router.push("/signup");
+  const [error, setError] = useState(null);
+
+  const validationSchema = Yup.object({
+    email: Yup.string()
+      .email("Please enter a valid email")
+      .required("Email is required"),
+    password: Yup.string()
+      .min(8, "Password should be at least 8 characters long")
+      .required("Password is required"),
+  });
+
+  const formik = useFormik({
+    initialValues: {
+      email: "",
+      password: "",
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      handleLogIn(values);
+    },
+  });
+
+  function handleLogIn(values) {
+    const { email, password } = values;
+
+    const data = localStorage.getItem("users");
+    const users = data ? JSON.parse(data) : [];
+
+    const existingUser = users.find((user) => user.email === email);
+
+    if (!existingUser) {
+      setError("Can't find a user with that email");
       return;
     }
 
-    if (currentUser.mail === mail && currentUser.password === password) {
-      alert("Login Successful");
-      loginUser(currentUser);
-      router.push("/");
-    } else {
-      alert("Invalid email or password");
+    if (existingUser.password !== password) {
+      setError("Incorrect Password");
+      return;
     }
-  };
+
+    setCurrentUser(existingUser);
+
+    router.push("/");
+  }
 
   return (
-    <div>
-      <form onSubmit={handlelogin}>
-        <input
-          type="text"
-          placeholder="Mail"
-          onChange={(e) => setMail(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button type="submit">Login</button>
-        <p>
-          Dont have an account?{" "}
-          <span
-            style={{ color: "blue", cursor: "pointer" }}
-            onClick={() => router.push("/signup")}
-          >
-            Sign Up Here
-          </span>
-        </p>
-      </form>
-    </div>
+    <>
+      <div id="container">
+        <form onSubmit={formik.handleSubmit}>
+          <div id="main">
+            <div id="loginHeading">
+              <h2>Log In</h2>
+            </div>
+            <div id="emailDiv">
+              <label>Email</label>
+              <input
+                type="email"
+                name="email"
+                value={formik.values.email}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+              />
+              {formik.touched.email && formik.errors.email ? (
+                <p style={{ color: "#ff3333" }}>{formik.errors.email}</p>
+              ) : (
+                ""
+              )}
+            </div>
+            <div id="passwordDiv">
+              <label>Password</label>
+              <input
+                type="password"
+                name="password"
+                value={formik.values.password}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+              />
+              {formik.touched.password && formik.errors.password ? (
+                <p style={{ color: "#ff3333" }}>{formik.errors.password}</p>
+              ) : (
+                ""
+              )}
+            </div>
+            <div id="formSubmitDiv">
+              {error ? error : null}
+              <button id="submitButton" type="submit">
+                Submit
+              </button>
+            </div>
+            <div id="signupLinkDiv">
+              <p>
+                Dont have an account?{" "}
+                <Link href="/signup">
+                  <span style={{ color: "#3366CC" }}>Sign Up</span>
+                </Link>
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </>
   );
 }

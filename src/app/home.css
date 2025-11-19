@@ -1,84 +1,116 @@
 body {
-  padding: 0;
   margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #f4f4f4;
 }
+
 .homeDiv {
-  background-color: #777c6d;
+  background-color: #eceee7;
+  min-height: 100vh;
 }
+
 .title {
-  background-color: #b7b89f;
-  color: rgb(43, 41, 41);
-  padding: 20px;
+  background-color: #d6d9c8;
+  color: #2b2929;
+  padding: 30px 20px;
   text-align: center;
-  font-size: 50px;
-  font-weight: 700;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
 }
+
 .navbar {
   display: flex;
   justify-content: flex-end;
-  height: 50px;
-  width: 100%;
+  padding: 15px;
 }
+
 .navbar input {
-  border-radius: 10px;
-  margin: 10px;
-  border: 2px solid black;
-  right: 0px;
+  border-radius: 12px;
+  padding: 10px 15px;
+  border: 2px solid #555;
+  outline: none;
+  transition: 0.3s ease;
 }
+
+.navbar input:focus {
+  border-color: #111;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+}
+
 .postContainer {
-  background-color: #b7b89f;
+  background-color: #d6d9c8;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  padding: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 25px;
+  padding: 30px;
 }
+
 .SearchresultDiv {
-  color: red;
+  color: rgb(255, 80, 80);
   font-weight: 700;
+  font-size: 20px;
+  margin-top: 20px;
   text-align: center;
 }
 
 .postDiv {
-  background-color: rgb(20, 20, 20);
-  border-radius: 20px;
+  background-color: #222;
+  border-radius: 18px;
+  padding: 18px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  color: #eee;
+  box-shadow: 0px 3px 12px rgba(0, 0, 0, 0.15);
 }
-.postDiv :hover {
-  background-color: rgb(206, 123, 15);
 
-  color: black;
+.postDiv:hover {
+  background-color: #ffae42;
+  color: #111;
+  transform: translateY(-5px);
+  box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.3);
 }
+
 .mainDiv {
-  background-color: rgb(146, 49, 49);
-  color: #eeeeee;
-  padding: 15px;
-  border-radius: 10px;
+  background-color: #812f2f;
+  color: #f8f8f8;
+  padding: 18px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+  font-size: 15px;
+  transition: 0.3s ease;
 }
-.signupBtn {
-  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.15);
-  background-color: rgb(121, 139, 133);
-  color: black;
-  padding: 12px;
-  cursor: pointer;
-  border-radius: 12px;
-  gap: 20px;
+
+.mainDiv:hover {
+  background-color: #9b3c3c;
 }
-.signupBtn:hover {
-  background-color: #b7b89f;
-}
+
+.signupBtn,
 .loginBtn {
-  background-color: rgb(121, 139, 133);
+  background-color: #7b8f89;
   color: black;
-  padding: 12px;
+  padding: 13px 18px;
+  border: none;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 550;
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.15);
+  transition: 0.25s;
 }
+
+.signupBtn:hover,
 .loginBtn:hover {
   background-color: #b7b89f;
+  transform: translateY(-3px);
 }
+
 .btnDiv {
   display: flex;
-  gap: 20px;
+  gap: 25px;
+  margin-top: 20px;
 }
