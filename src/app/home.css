@@ -27,17 +27,21 @@ body {
   padding: 15px;
 }
 
-.navbar input {
+.searchIng input {
+  width: 100%;
   border-radius: 12px;
-  padding: 10px 15px;
-  border: 2px solid #555;
+  padding: 12px 18px;
+
+  border: 3px solid #222;
+  background-color: #f4f4f4;
+  color: #000;
+
   outline: none;
   transition: 0.3s ease;
 }
 
-.navbar input:focus {
-  border-color: #111;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+.searchIng input:focus {
+  box-shadow: 0 0 8px rgba(255, 136, 0, 0.5);
 }
 
 .postContainer {
@@ -67,7 +71,7 @@ body {
 }
 
 .postDiv:hover {
-  background-color: #ffae42;
+  background-color: #87d3d8;
   color: #111;
   transform: translateY(-5px);
   box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.3);
@@ -91,6 +95,7 @@ body {
 
 .signupBtn,
 .loginBtn {
+  padding-left: 12px;
   background-color: #7b8f89;
   color: black;
   padding: 13px 18px;
@@ -109,8 +114,10 @@ body {
   transform: translateY(-3px);
 }
 
-.btnDiv {
+.loginBtnDiv {
   display: flex;
+  padding-left: 0px;
+  color: #111;
   gap: 25px;
   margin-top: 20px;
 }

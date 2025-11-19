@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./context/AuthContext";
-import Yup from "yup";
 import "./home.css";
 
 export default function App() {
@@ -10,7 +9,7 @@ export default function App() {
 
   const [search, setSearch] = useState("");
   const { posts, setPosts } = useAuth();
-  const { login, setLogin } = useAuth("");
+  const { login, setLogin } = useAuth();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -53,6 +52,30 @@ export default function App() {
 
   return (
     <div className="homeDiv">
+      <div className="loginBtnDiv">
+        {login ? (
+          <button
+            className="loginBtn"
+            onClick={() => {
+              setLogin(false);
+              router.push("/signup");
+            }}
+          >
+            Logout
+          </button>
+        ) : (
+          <>
+            <button
+              className="loginBtn"
+              onClick={() => {
+                router.push("/login");
+              }}
+            >
+              Login
+            </button>
+          </>
+        )}
+      </div>
       <div className="title">
         <h1>
           <strong>Blog App</strong>
@@ -60,29 +83,13 @@ export default function App() {
       </div>
 
       <div className="navbar">
-        <div className="btnDiv">
-          {login ? (
-            <button className="logoutBtn" onClick={() => {}}>
-              Logout
-            </button>
-          ) : (
-            <>
-              <button
-                className="loginBtn"
-                onClick={() => {
-                  router.push("/login");
-                }}
-              >
-                Login
-              </button>
-            </>
-          )}
+        <div className="searchIng">
+          <input
+            type="text"
+            placeholder="Search here"
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-        <input
-          type="text"
-          placeholder="Search here"
-          onChange={(e) => setSearch(e.target.value)}
-        />
       </div>
 
       <div className="postContainer">

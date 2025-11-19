@@ -1,12 +1,15 @@
 "use client";
 import { useState } from "react";
+import "./login.css";
 
 import { useFormik } from "formik";
 import Link from "next/link";
 import * as Yup from "yup";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
+
 export default function Login() {
+  const { login, setLogin } = useAuth();
   const router = useRouter();
   const { setCurrentUser } = useAuth();
 
@@ -51,6 +54,8 @@ export default function Login() {
     }
 
     setCurrentUser(existingUser);
+
+    setLogin(true);
 
     router.push("/");
   }
