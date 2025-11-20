@@ -95,6 +95,20 @@ body {
   margin-top: 0;
 }
 
+.blogBtn {
+  background-color: #252020;
+  color: white;
+  padding: 10px;
+  margin: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.blogBtn:hover {
+  background-color: #080808;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+  transition: 0.25s;
+  transform: translateY(-3px);
+}
 .signupBtn,
 .loginBtn {
   padding-left: 12px;
