@@ -4,16 +4,27 @@ import { useContext, useState, createContext, useEffect } from "react";
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(() => {
-    if (typeof window !== "undefined") {
-      const savedUser = localStorage.getItem("currentUser");
-      return savedUser ? JSON.parse(savedUser) : null;
-    }
-    return null;
-  });
-
+  const [currentUser, setCurrentUser] = useState(null);
   const [posts, setPosts] = useState([]);
-  const [login, setLogin] = useState("");
+  const [login, setLogin] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const savedUser = localStorage.getItem("currentUser");
+      setCurrentUser(savedUser ? JSON.parse(savedUser) : null);
+    } catch (error) {
+      console.error("Unable to parse currentUser from storage", error);
+    }
+
+    try {
+      const savedPosts = localStorage.getItem("postData");
+      setPosts(savedPosts ? JSON.parse(savedPosts) : []);
+    } catch (error) {
+      console.error("Unable to parse posts from storage", error);
+    }
+  }, []);
 
   useEffect(() => {
     if (currentUser) {
@@ -21,6 +32,19 @@ export function AuthProvider({ children }) {
     } else {
       localStorage.removeItem("currentUser");
     }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("postData", JSON.stringify(posts));
+    } catch (error) {
+      console.error("Unable to persist posts", error);
+    }
+  }, [posts]);
+
+  useEffect(() => {
+    setLogin(Boolean(currentUser));
   }, [currentUser]);
 
   const loginUser = (user) => {

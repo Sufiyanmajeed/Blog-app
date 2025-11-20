@@ -7,11 +7,11 @@ import Link from "next/link";
 import * as Yup from "yup";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
+import { setUser } from "../signup/memorystroe";
 
 export default function Login() {
-  const { login, setLogin } = useAuth();
+  const { setLogin, setCurrentUser } = useAuth();
   const router = useRouter();
-  const { setCurrentUser } = useAuth();
 
   const [error, setError] = useState(null);
 
@@ -30,34 +30,44 @@ export default function Login() {
       password: "",
     },
     validationSchema,
-    onSubmit: (values) => {
-      handleLogIn(values);
-    },
+    onSubmit: (values) => handleLogIn(values),
   });
 
   function handleLogIn(values) {
+    setError(null);
     const { email, password } = values;
 
-    const data = localStorage.getItem("users");
-    const users = data ? JSON.parse(data) : [];
+    const user = {
+      email: email,
+      password: password,
+    };
+    setUser(user);
 
-    const existingUser = users.find((user) => user.email === email);
+    try {
+      const data = localStorage.getItem("users");
+      const users = data ? JSON.parse(data) : [];
 
-    if (!existingUser) {
-      setError("Can't find a user with that email");
-      return;
+      const existingUser = users.find((user) => user.email === email);
+
+      if (!existingUser) {
+        setError("Can't find a user with that email");
+        return;
+      }
+
+      if (existingUser.password !== password) {
+        setError("Incorrect Password");
+        return;
+      }
+
+      setCurrentUser(existingUser);
+
+      setLogin(true);
+
+      router.push("/");
+    } catch (storageError) {
+      console.error("Unable to read users from storage", storageError);
+      setError("Something went wrong. Please try again.");
     }
-
-    if (existingUser.password !== password) {
-      setError("Incorrect Password");
-      return;
-    }
-
-    setCurrentUser(existingUser);
-
-    setLogin(true);
-
-    router.push("/");
   }
 
   return (

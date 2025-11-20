@@ -8,25 +8,48 @@ export default function App() {
   const router = useRouter();
 
   const [search, setSearch] = useState("");
-  const { posts, setPosts } = useAuth();
-  const { login, setLogin } = useAuth();
+  const { posts, setPosts, login, setLogin, logoutUser, currentUser } =
+    useAuth();
+  const isLoggedIn = Boolean(currentUser) || Boolean(login);
 
   useEffect(() => {
+    if (posts.length > 0) return;
+
+    let ignore = false;
+
     const fetchData = async () => {
+      if (typeof window !== "undefined") {
+        try {
+          const stored = localStorage.getItem("postData");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (!ignore && parsed.length > 0) {
+              setPosts(parsed);
+              return;
+            }
+          }
+        } catch (error) {
+          console.error("Unable to read posts from storage", error);
+        }
+      }
+
       try {
         const res = await fetch("https://jsonplaceholder.typicode.com/posts");
         const data = await res.json();
-        setPosts(data);
-        localStorage.setItem("postData", JSON.stringify(data));
-        const savedData = JSON.parse(localStorage.getItem("postData"));
-        console.log("localData");
-        console.log(savedData);
+        if (!ignore) {
+          setPosts(data);
+        }
       } catch (error) {
-        console.error("data could not fetch");
+        console.error("Posts could not be fetched", error);
       }
     };
+
     fetchData();
-  }, []);
+
+    return () => {
+      ignore = true;
+    };
+  }, [posts.length, setPosts]);
 
   const filtered = useMemo(() => {
     let result = [...posts];
@@ -49,32 +72,53 @@ export default function App() {
     }
     return result;
   }, [search, posts]);
+  const handleDelete = (id) => {
+    setPosts((prev) => prev.filter((post) => post.id !== id));
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    setLogin(false);
+    router.push("/signup");
+  };
 
   return (
     <div className="homeDiv">
-      <div className="loginBtnDiv">
-        {login ? (
-          <button
-            className="loginBtn"
-            onClick={() => {
-              setLogin(false);
-              router.push("/signup");
-            }}
-          >
-            Logout
-          </button>
-        ) : (
-          <>
-            <button
-              className="loginBtn"
-              onClick={() => {
-                router.push("/login");
-              }}
-            >
-              Login
-            </button>
-          </>
-        )}
+      <div className="mianNavBar">
+        <div className="loginBtnDiv">
+          {isLoggedIn ? (
+            <>
+              <button
+                className="blogBtn"
+                onClick={() => {
+                  router.push("/");
+                }}
+              >
+                Blog App
+              </button>
+              <button
+                className="loginBtn"
+                onClick={() => router.push("/add-post")}
+              >
+                Create own Post
+              </button>
+              <button className="loginBtn" onClick={handleLogout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="loginBtn"
+                onClick={() => {
+                  router.push("/login");
+                }}
+              >
+                Login
+              </button>
+            </>
+          )}
+        </div>
       </div>
       <div className="title">
         <h1>
@@ -96,29 +140,31 @@ export default function App() {
         {filtered.length === 0 && search.trim() ? (
           <h2 className="SearchresultDiv">No Results Found</h2>
         ) : null}
-        {filtered
-          ? filtered.map((current) => (
-              <div className="postDiv" key={current.id}>
-                <div>
-                  ID: {current.id} <br />
-                  Title: {current.title}
-                  <br />
-                  Body: {current.body}
-                  <br />
-                  UserID: {current.userId}
-                </div>
-              </div>
-            ))
-          : data.map((current) => (
-              <div className="postDiv" key={current.id}>
-                <div>ID: {current.id}</div> <br />
-                <div>Title: {current.title}</div>
-                <br />
-                <div>Body: {current.body}</div>
-                <br />
-                <div>UserID: {current.userId}</div>
-              </div>
-            ))}
+
+        {filtered.length === 0 && !search.trim() ? (
+          <h2 className="SearchresultDiv">No posts available</h2>
+        ) : null}
+
+        {filtered.map((current) => (
+          <div className="postDiv" key={current.id}>
+            <div>
+              ID: {current.id} <br />
+              Title: {current.title}
+              <br />
+              Body: {current.body}
+              <br />
+              UserID: {current.userId}
+            </div>
+            {isLoggedIn && (
+              <button
+                className="deleteBtn"
+                onClick={() => handleDelete(current.id)}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

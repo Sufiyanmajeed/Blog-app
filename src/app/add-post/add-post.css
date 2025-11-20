@@ -1,0 +1,14 @@
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+
+  background-color: aqua;
+  color: black;
+}
+
+.error {
+  color: #b00020;
+  font-weight: 500;
+  margin: 8px 0;
+}
