@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "./context/AuthContext";
 import "./home.css";
+import Link from "next/link";
 
 export default function App() {
-  const router = useRouter();
-
   const [search, setSearch] = useState("");
   const { posts, setPosts, login, currentUser } = useAuth();
   const isLoggedIn = Boolean(currentUser) || Boolean(login);
@@ -15,32 +13,22 @@ export default function App() {
     let ignore = false;
 
     const hydratePosts = async () => {
-      let customPosts = [];
-
-      if (typeof window !== "undefined") {
-        try {
-          const stored = localStorage.getItem("postData");
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            customPosts = parsed.filter(
-              (post) => post.userEmail || post.createdBy
-            );
-          }
-        } catch (storageError) {
-          console.error("Unable to read posts from storage", storageError);
-        }
-      }
-
       try {
         const res = await fetch("https://jsonplaceholder.typicode.com/posts");
         const data = await res.json();
         if (ignore) return;
 
-        const customIds = new Set(customPosts.map((post) => post.id));
+        setPosts((prev) => {
+          const customPosts = prev.filter(
+            (post) => post.userEmail || post.createdBy
+          );
 
-        const remotePosts = data.filter((post) => !customIds.has(post.id));
+          const customIds = new Set(customPosts.map((post) => post.id));
 
-        setPosts([...customPosts, ...remotePosts]);
+          const remotePosts = data.filter((post) => !customIds.has(post.id));
+
+          return [...customPosts, ...remotePosts];
+        });
       } catch (error) {
         console.error("Posts could not be fetched", error);
       }
@@ -113,14 +101,16 @@ export default function App() {
 
         {filtered.map((current) => (
           <div className="postDiv" key={current.id}>
-            <div>
-              ID: {current.id} <br />
-              Title: {current.title}
-              <br />
-              Body: {current.body}
-              <br />
-              UserID: {current.userId}
-            </div>
+            <Link href={`/blog/${current.id}`} className="postLink">
+              <div>
+                ID: {current.id} <br />
+                Title: {current.title}
+                <br />
+                Body: {current.body}
+                <br />
+                UserID: {current.userId}
+              </div>
+            </Link>
             {(() => {
               if (!currentUser) return null;
               const postOwner = current.userEmail ?? current.createdBy;
