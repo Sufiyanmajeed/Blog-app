@@ -1,0 +1,52 @@
+.mainHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background-color: #d6d9c8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.headerBrand {
+  border: none;
+  background-color: #252020;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.headerBrand:hover {
+  background-color: #080808;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerBtn {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  background-color: #7b8f89;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.15);
+  transition: 0.25s ease;
+}
+
+.headerBtn:hover {
+  background-color: #b7b89f;
+  transform: translateY(-2px);
+}

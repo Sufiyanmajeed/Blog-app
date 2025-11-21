@@ -1,14 +1,85 @@
-body {
-  margin: 0;
-  padding: 0;
+.addPostPage {
+  min-height: calc(100vh - 80px);
+  padding: 40px 20px;
   display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: #eceee7;
+}
 
-  background-color: aqua;
-  color: black;
+.addPostCard {
+  width: min(640px, 100%);
+  background-color: #fff;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.addPostCard h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #222;
+}
+
+.addPostCard label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  color: #333;
+  gap: 6px;
+}
+
+.addPostCard input,
+.addPostCard textarea {
+  border-radius: 12px;
+  border: 2px solid #c6c8bb;
+  padding: 12px 14px;
+  font-size: 16px;
+  background-color: #f8f8f4;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.addPostCard textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.addPostCard input:focus,
+.addPostCard textarea:focus {
+  outline: none;
+  border-color: #7b8f89;
+  box-shadow: 0 0 0 3px rgba(123, 143, 137, 0.25);
+}
+
+.submitPostBtn {
+  border: none;
+  border-radius: 14px;
+  padding: 14px 18px;
+  background-color: #7b8f89;
+  color: #111;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.15);
+  transition: 0.25s ease;
+}
+
+.submitPostBtn:hover {
+  background-color: #b7b89f;
+  transform: translateY(-2px);
 }
 
 .error {
   color: #b00020;
   font-weight: 500;
-  margin: 8px 0;
+  margin: -6px 0 6px;
+}
+
+.authNotice {
+  font-size: 18px;
+  text-align: center;
+  color: #333;
 }

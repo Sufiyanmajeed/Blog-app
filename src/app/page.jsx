@@ -8,48 +8,50 @@ export default function App() {
   const router = useRouter();
 
   const [search, setSearch] = useState("");
-  const { posts, setPosts, login, setLogin, logoutUser, currentUser } =
-    useAuth();
+  const { posts, setPosts, login, currentUser } = useAuth();
   const isLoggedIn = Boolean(currentUser) || Boolean(login);
 
   useEffect(() => {
-    if (posts.length > 0) return;
-
     let ignore = false;
 
-    const fetchData = async () => {
+    const hydratePosts = async () => {
+      let customPosts = [];
+
       if (typeof window !== "undefined") {
         try {
           const stored = localStorage.getItem("postData");
           if (stored) {
             const parsed = JSON.parse(stored);
-            if (!ignore && parsed.length > 0) {
-              setPosts(parsed);
-              return;
-            }
+            customPosts = parsed.filter(
+              (post) => post.userEmail || post.createdBy
+            );
           }
-        } catch (error) {
-          console.error("Unable to read posts from storage", error);
+        } catch (storageError) {
+          console.error("Unable to read posts from storage", storageError);
         }
       }
 
       try {
         const res = await fetch("https://jsonplaceholder.typicode.com/posts");
         const data = await res.json();
-        if (!ignore) {
-          setPosts(data);
-        }
+        if (ignore) return;
+
+        const customIds = new Set(customPosts.map((post) => post.id));
+
+        const remotePosts = data.filter((post) => !customIds.has(post.id));
+
+        setPosts([...customPosts, ...remotePosts]);
       } catch (error) {
         console.error("Posts could not be fetched", error);
       }
     };
 
-    fetchData();
+    hydratePosts();
 
     return () => {
       ignore = true;
     };
-  }, [posts.length, setPosts]);
+  }, [setPosts]);
 
   const filtered = useMemo(() => {
     let result = [...posts];
@@ -73,59 +75,23 @@ export default function App() {
     return result;
   }, [search, posts]);
   const handleDelete = (id) => {
-    setPosts((prev) => prev.filter((post) => post.id !== id));
-  };
-
-  const handleLogout = () => {
-    logoutUser();
-    setLogin(false);
-    router.push("/signup");
+    if (!currentUser) return;
+    setPosts((prev) => {
+      const target = prev.find((post) => post.id === id);
+      if (!target) return prev;
+      const ownerEmail = target.userEmail ?? target.createdBy;
+      if (!ownerEmail || ownerEmail !== currentUser.email) {
+        return prev;
+      }
+      return prev.filter((post) => post.id !== id);
+    });
   };
 
   return (
     <div className="homeDiv">
-      <div className="mianNavBar">
-        <div className="loginBtnDiv">
-          {isLoggedIn ? (
-            <>
-              <button
-                className="blogBtn"
-                onClick={() => {
-                  router.push("/");
-                }}
-              >
-                Blog App
-              </button>
-              <button
-                className="loginBtn"
-                onClick={() => router.push("/add-post")}
-              >
-                Create own Post
-              </button>
-              <button className="loginBtn" onClick={handleLogout}>
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                className="loginBtn"
-                onClick={() => {
-                  router.push("/login");
-                }}
-              >
-                Login
-              </button>
-            </>
-          )}
-        </div>
-      </div>
       <div className="title">
-        <h1>
-          <strong>Blog App</strong>
-        </h1>
+        <h1>Blog App</h1>
       </div>
-
       <div className="navbar">
         <div className="searchIng">
           <input
@@ -155,14 +121,19 @@ export default function App() {
               <br />
               UserID: {current.userId}
             </div>
-            {isLoggedIn && (
-              <button
-                className="deleteBtn"
-                onClick={() => handleDelete(current.id)}
-              >
-                Delete
-              </button>
-            )}
+            {(() => {
+              if (!currentUser) return null;
+              const postOwner = current.userEmail ?? current.createdBy;
+              if (!postOwner || postOwner !== currentUser.email) return null;
+              return (
+                <button
+                  className="deleteBtn"
+                  onClick={() => handleDelete(current.id)}
+                >
+                  Delete
+                </button>
+              );
+            })()}
           </div>
         ))}
       </div>

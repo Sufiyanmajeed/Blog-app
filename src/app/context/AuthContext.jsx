@@ -9,20 +9,18 @@ export function AuthProvider({ children }) {
   const [login, setLogin] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
     try {
       const savedUser = localStorage.getItem("currentUser");
       setCurrentUser(savedUser ? JSON.parse(savedUser) : null);
     } catch (error) {
-      console.error("Unable to parse currentUser from storage", error);
+      console.error("Unable to getcurrentUser from storage", error);
     }
 
     try {
       const savedPosts = localStorage.getItem("postData");
       setPosts(savedPosts ? JSON.parse(savedPosts) : []);
     } catch (error) {
-      console.error("Unable to parse posts from storage", error);
+      console.error("Unable to get posts from storage", error);
     }
   }, []);
 
@@ -35,11 +33,10 @@ export function AuthProvider({ children }) {
   }, [currentUser]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     try {
       localStorage.setItem("postData", JSON.stringify(posts));
     } catch (error) {
-      console.error("Unable to persist posts", error);
+      console.error("Unable to get posts", error);
     }
   }, [posts]);
 

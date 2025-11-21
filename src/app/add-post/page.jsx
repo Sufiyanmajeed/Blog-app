@@ -13,8 +13,6 @@ export default function AddPost() {
   const [id, setId] = useState("");
   const [error, setError] = useState("");
 
-  // if (!currentUser) return <h2>Please login to add a post</h2>;
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -22,12 +20,12 @@ export default function AddPost() {
     const trimmedBody = body.trim();
     const trimmedId = id.trim();
 
-    if (!trimmedTitle || !trimmedBody) {
-      setError("Title and body are required.");
+    if (!trimmedId || !trimmedTitle || !trimmedBody) {
+      setError(" ID , Title and body are required.");
       return;
     }
 
-    let resolvedId = trimmedId ? Number(trimmedId) : Date.now();
+    let resolvedId = trimmedId ? Number(trimmedId) : null;
     if (Number.isNaN(resolvedId)) {
       setError("Id must be a valid number.");
       return;
@@ -45,7 +43,6 @@ export default function AddPost() {
       body: trimmedBody,
       userId: currentUser.id ?? currentUser.email ?? "unknown",
       userEmail: currentUser.email ?? "",
-      createdAt: new Date().toISOString(),
     };
 
     setPosts((prev) => [newPost, ...prev]);
@@ -58,26 +55,52 @@ export default function AddPost() {
     router.push("/");
   };
 
+  if (!currentUser) {
+    return (
+      <div className="addPostPage">
+        <div className="addPostCard">
+          <p className="authNotice">
+            Please login to add a post. Use the button in the top bar to sign
+            in.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        placeholder="Id (optional)"
-        value={id}
-        type="number"
-        onChange={(e) => setId(e.target.value)}
-      />
-      <input
-        placeholder="Title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <textarea
-        placeholder="Body"
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-      />
-      {error && <p className="error">{error}</p>}
-      <button type="submit">Add Post</button>
-    </form>
+    <div className="addPostPage">
+      <form className="addPostCard" onSubmit={handleSubmit}>
+        <h2>Create a Post</h2>
+        <label>
+          <input
+            placeholder=" Enter your Id "
+            value={id}
+            type="number"
+            onChange={(e) => setId(e.target.value)}
+          />
+        </label>
+        <label>
+          Title
+          <input
+            placeholder="Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <label>
+          Body
+          <textarea
+            placeholder="Body"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+          />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button className="submitPostBtn" type="submit">
+          Add Post
+        </button>
+      </form>
+    </div>
   );
 }
