@@ -76,11 +76,6 @@ export default function Signup() {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               />
-              {formik.touched.username && formik.errors.username ? (
-                <p style={{ color: "#ff3333" }}>{formik.errors.username}</p>
-              ) : (
-                ""
-              )}
             </div>
             <div id="emailDiv">
               <label>Email</label>
@@ -91,11 +86,6 @@ export default function Signup() {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               />
-              {formik.touched.email && formik.errors.email ? (
-                <p style={{ color: "#ff3333" }}>{formik.errors.email}</p>
-              ) : (
-                ""
-              )}
             </div>
             <div id="passwordDiv">
               <label>Password</label>

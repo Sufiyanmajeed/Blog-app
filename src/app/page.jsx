@@ -20,7 +20,7 @@ export default function App() {
 
         setPosts((prev) => {
           const customPosts = prev.filter(
-            (post) => post.userEmail || post.createdBy
+            (post) => post.userEmail || post.createdBy,
           );
 
           const customIds = new Set(customPosts.map((post) => post.id));
@@ -50,13 +50,13 @@ export default function App() {
         result = result.filter(
           (post) =>
             post.id.toString().includes(term) ||
-            post.userId.toString().includes(term)
+            post.userId.toString().includes(term),
         );
       } else {
         result = result.filter(
           (post) =>
             post.title.toLowerCase().includes(term) ||
-            post.body.toLowerCase().includes(term)
+            post.body.toLowerCase().includes(term),
         );
       }
     }

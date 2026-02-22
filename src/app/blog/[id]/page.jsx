@@ -16,6 +16,7 @@ export default function BlogPostPage() {
 
   useEffect(() => {
     if (!postId) return;
+    let ignore = false;
 
     const fetchData = async () => {
       setLoading(true);
@@ -23,6 +24,7 @@ export default function BlogPostPage() {
 
       let localPost = null;
       let foundPost = false;
+
       if (typeof window !== "undefined") {
         try {
           const stored = localStorage.getItem("postData");
@@ -32,46 +34,52 @@ export default function BlogPostPage() {
               (item) => item.id.toString() === postId.toString()
             );
           }
-        } catch (storageError) {
-          console.error("Unable to read stored posts", storageError);
+        } catch (Error) {
+          console.error("Unable to read stored posts", Error);
         }
       }
 
-      if (!ignore && localPost) {
+      if (localPost) {
         setPost(localPost);
         foundPost = true;
+
+        if (Number(postId) > 100) {
+          setComments([]);
+          setLoading(false);
+          return;
+        }
       }
 
       try {
-        const [postRes, commentsRes] = await Promise.all([
-          fetch(`https://jsonplaceholder.typicode.com/posts/${postId}`),
-          fetch(
-            `https://jsonplaceholder.typicode.com/posts/${postId}/comments`
-          ),
-        ]);
+        if (Number(postId) <= 100) {
+          const [postRes, commentsRes] = await Promise.all([
+            fetch(`https://jsonplaceholder.typicode.com/posts/${postId}`),
+            fetch(
+              `https://jsonplaceholder.typicode.com/posts/${postId}/comments`
+            ),
+          ]);
 
-        if (ignore) return;
+          if (!ignore) {
+            if (postRes.ok) {
+              const remotePost = await postRes.json();
+              foundPost = true;
+              setPost((prev) => prev ?? remotePost);
+            }
 
-        if (postRes.ok) {
-          const remotePost = await postRes.json();
-          if (remotePost && Object.keys(remotePost).length > 0) {
-            foundPost = true;
-            setPost((prev) => prev ?? remotePost);
+            if (commentsRes.ok) {
+              const remoteComments = await commentsRes.json();
+              setComments(remoteComments);
+            } else {
+              setComments([]);
+            }
           }
-        }
-
-        if (commentsRes.ok) {
-          const remoteComments = await commentsRes.json();
-          setComments(remoteComments);
-        } else {
-          setComments([]);
         }
 
         if (!foundPost) {
           setError("Post not found.");
         }
-      } catch (apiError) {
-        console.error("Unable to fetch post details", apiError);
+      } catch (error) {
+        console.error("Unable to fetch post details", error);
         if (!ignore) {
           if (!foundPost) {
             setError("Unable to load post.");
@@ -102,19 +110,6 @@ export default function BlogPostPage() {
     );
   }
 
-  if (error && !post) {
-    return (
-      <div className="postPage">
-        <div className="postCard">
-          <p>{error}</p>
-          <Link className="backLink" href="/">
-            Back to posts
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="postPage">
       {post && (
@@ -122,24 +117,12 @@ export default function BlogPostPage() {
           <p className="postId">Post #{post.id}</p>
           <h2 className="postTitle">{post.title}</h2>
           <p className="postBody">{post.body}</p>
-          <div className="postMeta">
-            <span>
-              User:{" "}
-              {post.userEmail || post.userId
-                ? post.userEmail || `User ${post.userId}`
-                : "Unknown"}
-            </span>
-            {post.createdAt && (
-              <span>Created: {new Date(post.createdAt).toLocaleString()}</span>
-            )}
-          </div>
         </article>
       )}
 
       <section className="commentsCard">
         <div className="commentsHeader">
           <h3>Comments</h3>
-          <span>{comments.length}</span>
         </div>
         {comments.length === 0 ? (
           <p className="emptyState">No comments </p>
@@ -155,10 +138,6 @@ export default function BlogPostPage() {
           </ul>
         )}
       </section>
-
-      <Link className="backLink" href="/">
-        Back to posts
-      </Link>
     </div>
   );
 }

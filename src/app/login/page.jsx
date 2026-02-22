@@ -87,11 +87,6 @@ export default function Login() {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               />
-              {formik.touched.email && formik.errors.email ? (
-                <p style={{ color: "#ff3333" }}>{formik.errors.email}</p>
-              ) : (
-                ""
-              )}
             </div>
             <div id="passwordDiv">
               <label>Password</label>
@@ -102,11 +97,6 @@ export default function Login() {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               />
-              {formik.touched.password && formik.errors.password ? (
-                <p style={{ color: "#ff3333" }}>{formik.errors.password}</p>
-              ) : (
-                ""
-              )}
             </div>
             <div id="formSubmitDiv">
               {error ? error : null}
